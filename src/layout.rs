@@ -1,5 +1,8 @@
 use ttf_parser::GlyphId;
 
+#[cfg(feature = "source-map")]
+pub(crate) mod source;
+
 use crate::display::{DisplayItem, DisplayList, InkBounds, Metrics, PositionedGlyph};
 use crate::error::{Diagnostic, Error};
 use crate::font::{FontFace, FontId};
@@ -211,6 +214,9 @@ enum BoxItem {
 
 #[derive(Debug, Clone, Default)]
 struct LayoutBox {
+    // LaTeX input is capped at 64 KiB. An empty range marks a synthetic box.
+    #[cfg(feature = "source-map")]
+    source: std::ops::Range<u32>,
     width: f32,
     ascent: f32,
     descent: f32,
@@ -261,6 +267,16 @@ pub fn layout_with_fallbacks(
     fallbacks: &[&FontFace<'_>],
     options: &RenderOptions,
 ) -> Result<DisplayList, Error> {
+    layout_impl(formula, font, fallbacks, options, |_| {})
+}
+
+fn layout_impl(
+    formula: &Formula,
+    font: &FontFace<'_>,
+    fallbacks: &[&FontFace<'_>],
+    options: &RenderOptions,
+    visit: impl FnOnce(&LayoutBox),
+) -> Result<DisplayList, Error> {
     let ctx = LayoutContext {
         base_font_size: options.font_size.max(1.0),
         font_size: options.font_size.max(1.0),
@@ -288,6 +304,7 @@ pub fn layout_with_fallbacks(
     };
     let ink_bounds = ink.normalized();
     validate_finite_layout(&metrics, &ink_bounds, &items)?;
+    visit(&root_box);
 
     Ok(DisplayList {
         metrics,
@@ -559,6 +576,18 @@ fn layout_node(
     ctx: &LayoutContext,
     diags: &mut Vec<Diagnostic>,
 ) -> LayoutBox {
+    let result = layout_node_inner(node, font, ctx, diags);
+    #[cfg(feature = "source-map")]
+    let result = source::mark(result, node);
+    result
+}
+
+fn layout_node_inner(
+    node: &Node,
+    font: &FontFace<'_>,
+    ctx: &LayoutContext,
+    diags: &mut Vec<Diagnostic>,
+) -> LayoutBox {
     match node {
         Node::Row(children) => layout_row(children, font, ctx, diags),
         Node::Ident { text, variant, .. } => {
@@ -660,7 +689,7 @@ fn layout_node(
                 ascent: inner.ascent,
                 descent: inner.descent,
                 italic_correction: inner.italic_correction,
-                items: Vec::new(),
+                ..LayoutBox::empty()
             }
         }
         Node::Styled {

@@ -10,6 +10,7 @@ pub enum DisplayStyle {
 
 /// Origin format of a parsed formula, used to select input-specific spacing rules.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(not(feature = "mathml"), allow(dead_code))]
 pub(crate) enum InputKind {
     MathMl,
     Latex,
@@ -74,6 +75,7 @@ pub(crate) enum ColumnAlign {
 
 /// Row vertical alignment in a matrix/table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg_attr(not(feature = "mathml"), allow(dead_code))]
 pub(crate) enum RowAlign {
     Top,
     Bottom,
@@ -117,6 +119,7 @@ impl TableCell {
 
 /// Script level adjustment on `<mstyle scriptlevel="...">`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(not(feature = "mathml"), allow(dead_code))]
 pub(crate) enum ScriptLevelChange {
     Absolute(u8),
     Delta(i8),
@@ -124,6 +127,7 @@ pub(crate) enum ScriptLevelChange {
 
 /// Enclosure notation for `<menclose>` and LaTeX `\boxed` / `\cancel`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(not(feature = "mathml"), allow(dead_code))]
 pub(crate) enum EncloseNotation {
     Box,
     Top,
@@ -154,6 +158,7 @@ impl Length {
 
 /// Signed or absolute dimension adjustment for `<mpadded>`.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(not(feature = "mathml"), allow(dead_code))]
 pub(crate) enum PaddedDim {
     /// Absolute target length.
     Set(Length),

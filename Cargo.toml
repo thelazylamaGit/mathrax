@@ -15,6 +15,7 @@ exclude = ["docs/", "tools/", "tests/fixtures/fonts/"]
 default = ["mathml", "latex", "svg", "bundled-font"]
 mathml = ["dep:roxmltree"]
 latex = []
+source-map = ["latex"]
 svg = []
 bundled-font = []
 
@@ -26,3 +27,5 @@ roxmltree = { version = "0.21", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "0.8"
+
+[lints]

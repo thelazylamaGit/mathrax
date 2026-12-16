@@ -1,5 +1,11 @@
 # MathRax 📐
 
+This fork adds the opt-in `source-map` feature, which enables LaTeX.
+`layout_latex` returns the display list and UTF-8 source ranges paired with
+primitive ranges. Count each glyph separately even when a run merges several
+terms. A fraction's range includes its rule, numerator and denominator.
+The ordinary layout API does not allocate the mapping.
+
 **A Native Rust Mathematical Processing & OpenType `MATH` Typesetting Engine**
 
 [![Live Comparison](https://img.shields.io/badge/Live_Comparison-GitHub_Pages-0b6bcb?style=flat-square)](https://tortotech.github.io/mathrax/)

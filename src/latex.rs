@@ -157,7 +157,7 @@ impl<'a> Parser<'a> {
                 limits,
                 accent: false,
                 accentunder: false,
-                span: Some(Span::new(start, self.pos)),
+                span: Some(Span::new(start, self.src[..self.pos].trim_end().len())),
             })
         } else {
             Ok(base)
@@ -393,6 +393,26 @@ impl<'a> Parser<'a> {
 
     fn parse_command(&mut self, depth: usize, stop: Option<&str>) -> Result<Node, Error> {
         let start = self.pos;
+        let mut node = self.parse_command_body(depth, stop)?;
+        // The token alone identifies a diagnostic, but a rule or radical
+        // belongs to the command together with its arguments.
+        match &mut node {
+            Node::Fraction { span, .. }
+            | Node::Radical { span, .. }
+            | Node::Text { span, .. }
+            | Node::Accent { span, .. }
+            | Node::Enclose { span, .. }
+            | Node::Background { span, .. }
+            | Node::StretchyOp { span, .. }
+            | Node::Styled { span, .. }
+            | Node::Fenced { span, .. } => *span = Some(Span::new(start, self.pos)),
+            _ => {}
+        }
+        Ok(node)
+    }
+
+    fn parse_command_body(&mut self, depth: usize, stop: Option<&str>) -> Result<Node, Error> {
+        let start = self.pos;
         self.bump(); // consume '\'
         let name_start = self.pos;
         if let Some(c) = self.peek() {
@@ -524,13 +544,14 @@ impl<'a> Parser<'a> {
                         }
                         self.bump();
                     }
-                    let idx_src = &self.src[idx_start..self.pos];
+                    // Keep byte positions relative to the original expression.
+                    let idx_src = &self.src[..self.pos];
                     if self.peek() == Some(']') {
                         self.bump();
                     }
                     let mut sub_parser = Parser {
                         src: idx_src,
-                        pos: 0,
+                        pos: idx_start,
                         diags: Vec::new(),
                     };
                     let idx_node = sub_parser.parse_sequence(depth + 1, None)?;

@@ -7,6 +7,8 @@ mod ir;
 #[cfg(feature = "latex")]
 mod latex;
 mod layout;
+#[cfg(feature = "source-map")]
+pub use layout::source::{layout_latex, SourcePart};
 #[cfg(feature = "mathml")]
 mod mathml;
 #[cfg(feature = "svg")]
