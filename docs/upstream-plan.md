@@ -7,8 +7,8 @@ the implementation by purpose. Record issue and PR links here as they exist.
 
 ## Priorities
 
-Work down the list for upstream readiness. The arrow request is independent
-and can be filed immediately. The review concerns are our assessment. No
+Work down the list for upstream readiness. The arrow PR is independent
+and can go first. The review concerns are our assessment. No
 maintainer decision is implied.
 
 | Priority | Status | Work | Exit condition |
@@ -17,7 +17,7 @@ maintainer decision is implied.
 | 2 | Open | Finish compound source spans | Parent selections include arguments without swallowing neighbouring whitespace. Command diagnostics still point to the offending token. |
 | 3 | Discuss | Agree on public mapping semantics | Decide entry point, fallback fonts, input formats and how callers enumerate drawing primitives before publishing an API. |
 | 4 | Open | Protect the mapping against display-list changes | Tests cover merged runs, generated geometry, nested and repeated source spans. Check cost with the feature off, enabled and used. |
-| 5 | Ready to file | [Request a stretchy right arrow over an expression](#draft-upstream-issue) | Confirm upstream interest and validate a compatibility case separately from source mapping. |
+| 5 | Verified locally | [Stretchy arrow accents](#arrow-accent-pr) | Submit `b9e9794` separately from source mapping. |
 | 6 | Open | Isolate cleanup | Remove fork-specific README text, the empty lints table and unrelated warning changes from feature patches. |
 
 ## What the fork adds
@@ -109,7 +109,21 @@ five conditional `allow(dead_code)` attributes in [src/ir.rs](../src/ir.rs)
 and prefer narrow, justified changes. Omit the empty `[lints]` table in
 [Cargo.toml](../Cargo.toml). Avoid unrelated formatting or lint churn.
 
+## Arrow accent PR
+
+- [x] Implement all six over/under arrow accents in `b9e9794`. The parser
+  reuses the existing stretchy glyph layout. The commit includes both-font
+  tests, a compatibility case and regenerated reports.
+- [x] Cherry-pick onto upstream `d221d7f` in isolation. All 54 tests passed
+  with all features. The LaTeX-only build passed with dead-code warnings.
+- [x] Verify rendering and selection in Scenery (`82f8a68`).
+- [ ] Review the generated comparison visually and check for duplicate PRs.
+- [ ] Submit the isolated commit and record the link here.
+
 ## Draft upstream issue
+
+Historical reproduction against upstream before the patch. Keep this as
+background for the PR if the maintainer requests a separate issue.
 
 **Title** — Support LaTeX `\overrightarrow{...}` as a stretchy accent
 
@@ -160,25 +174,6 @@ lists both. Would a contribution adding the stretchy over-arrow and a
 compatibility fixture be welcome?
 
 ---
-
-### Fork notes for the arrow issue
-
-- [ ] Search upstream issues and PRs once more before filing. The initial
-  search for [overrightarrow](https://github.com/TortoTech/mathrax/issues?q=overrightarrow)
-  returned no matches. File only the title and body above.
-- [ ] This behaviour predates source mapping. The parser's unknown-command
-  branch records a diagnostic and creates a text node. Scenery deliberately
-  turns unsupported diagnostics into errors to avoid showing command names.
-  Preserve the general fallback policy for other commands.
-- [ ] If accepted, investigate the existing `Node::Accent` and horizontal
-  stretching code in [layout.rs](../src/layout.rs). Verify arrowhead shape,
-  centring and clearance with the bundled font. Add coverage beside
-  `wide_accents_arrows_latex` in [the compatibility fixtures](../tests/fixtures/compat.toml).
-  Regenerate the affected reports. Keep related left and double arrows
-  optional. This PR has no dependency on the source-map work.
-- [ ] Once supported, replace Scenery's negative `\overrightarrow` test in
-  `crates/scenery_math/tests/layout.rs` with positive rendering and selection
-  tests. Retain an unknown-command regression.
 
 ## Verification record
 
