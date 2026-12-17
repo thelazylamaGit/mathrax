@@ -164,17 +164,18 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn parse_arrow_accent(
+    fn parse_accent(
         &mut self,
         depth: usize,
         span: Option<Span>,
         kind: AccentKind,
+        stretchy: bool,
     ) -> Result<Node, Error> {
         Ok(Node::Accent {
             paint: VisualPaint::default(),
             base: Box::new(self.parse_arg(depth + 1)?),
             kind,
-            stretchy: true,
+            stretchy,
             span,
         })
     }
@@ -582,153 +583,34 @@ impl<'a> Parser<'a> {
                     span,
                 })
             }
-            "hat" => {
-                let base = self.parse_arg(depth + 1)?;
-                Ok(Node::Accent {
-                    paint: VisualPaint::default(),
-                    base: Box::new(base),
-                    kind: AccentKind::Glyph('\u{0302}'),
-                    stretchy: false,
-                    span,
-                })
-            }
-            "widehat" => {
-                let base = self.parse_arg(depth + 1)?;
-                Ok(Node::Accent {
-                    paint: VisualPaint::default(),
-                    base: Box::new(base),
-                    kind: AccentKind::Glyph('\u{0302}'),
-                    stretchy: true,
-                    span,
-                })
-            }
-            "tilde" => {
-                let base = self.parse_arg(depth + 1)?;
-                Ok(Node::Accent {
-                    paint: VisualPaint::default(),
-                    base: Box::new(base),
-                    kind: AccentKind::Glyph('\u{0303}'),
-                    stretchy: false,
-                    span,
-                })
-            }
-            "widetilde" => {
-                let base = self.parse_arg(depth + 1)?;
-                Ok(Node::Accent {
-                    paint: VisualPaint::default(),
-                    base: Box::new(base),
-                    kind: AccentKind::Glyph('\u{0303}'),
-                    stretchy: true,
-                    span,
-                })
-            }
-            "bar" => {
-                let base = self.parse_arg(depth + 1)?;
-                Ok(Node::Accent {
-                    paint: VisualPaint::default(),
-                    base: Box::new(base),
-                    kind: AccentKind::Glyph('\u{0304}'),
-                    stretchy: false,
-                    span,
-                })
-            }
-            "dot" => {
-                let base = self.parse_arg(depth + 1)?;
-                Ok(Node::Accent {
-                    paint: VisualPaint::default(),
-                    base: Box::new(base),
-                    kind: AccentKind::Glyph('\u{0307}'),
-                    stretchy: false,
-                    span,
-                })
-            }
-            "vec" => {
-                let base = self.parse_arg(depth + 1)?;
-                Ok(Node::Accent {
-                    paint: VisualPaint::default(),
-                    base: Box::new(base),
-                    kind: AccentKind::Glyph('\u{20D7}'),
-                    stretchy: false,
-                    span,
-                })
-            }
-            "overleftarrow" => {
-                self.parse_arrow_accent(depth, span, AccentKind::Glyph('\u{2190}'))
-            }
-            "overrightarrow" => {
-                self.parse_arrow_accent(depth, span, AccentKind::Glyph('\u{2192}'))
-            }
+            "hat" => self.parse_accent(depth, span, AccentKind::Glyph('\u{0302}'), false),
+            "widehat" => self.parse_accent(depth, span, AccentKind::Glyph('\u{0302}'), true),
+            "tilde" => self.parse_accent(depth, span, AccentKind::Glyph('\u{0303}'), false),
+            "widetilde" => self.parse_accent(depth, span, AccentKind::Glyph('\u{0303}'), true),
+            "bar" => self.parse_accent(depth, span, AccentKind::Glyph('\u{0304}'), false),
+            "dot" => self.parse_accent(depth, span, AccentKind::Glyph('\u{0307}'), false),
+            "vec" => self.parse_accent(depth, span, AccentKind::Glyph('\u{20D7}'), false),
+            "overleftarrow" => self.parse_accent(depth, span, AccentKind::Glyph('\u{2190}'), true),
+            "overrightarrow" => self.parse_accent(depth, span, AccentKind::Glyph('\u{2192}'), true),
             "overleftrightarrow" => {
-                self.parse_arrow_accent(depth, span, AccentKind::Glyph('\u{2194}'))
+                self.parse_accent(depth, span, AccentKind::Glyph('\u{2194}'), true)
             }
             "underleftarrow" => {
-                self.parse_arrow_accent(depth, span, AccentKind::UnderGlyph('\u{2190}'))
+                self.parse_accent(depth, span, AccentKind::UnderGlyph('\u{2190}'), true)
             }
             "underrightarrow" => {
-                self.parse_arrow_accent(depth, span, AccentKind::UnderGlyph('\u{2192}'))
+                self.parse_accent(depth, span, AccentKind::UnderGlyph('\u{2192}'), true)
             }
             "underleftrightarrow" => {
-                self.parse_arrow_accent(depth, span, AccentKind::UnderGlyph('\u{2194}'))
+                self.parse_accent(depth, span, AccentKind::UnderGlyph('\u{2194}'), true)
             }
-            "overline" => {
-                let base = self.parse_arg(depth + 1)?;
-                Ok(Node::Accent {
-                    paint: VisualPaint::default(),
-                    base: Box::new(base),
-                    kind: AccentKind::Overbar,
-                    stretchy: true,
-                    span,
-                })
-            }
-            "underline" => {
-                let base = self.parse_arg(depth + 1)?;
-                Ok(Node::Accent {
-                    paint: VisualPaint::default(),
-                    base: Box::new(base),
-                    kind: AccentKind::Underbar,
-                    stretchy: true,
-                    span,
-                })
-            }
-            "uwave" => {
-                let base = self.parse_arg(depth + 1)?;
-                Ok(Node::Accent {
-                    paint: VisualPaint::default(),
-                    base: Box::new(base),
-                    kind: AccentKind::WavyUnderbar,
-                    stretchy: true,
-                    span,
-                })
-            }
-            "mathring" => {
-                let base = self.parse_arg(depth + 1)?;
-                Ok(Node::Accent {
-                    paint: VisualPaint::default(),
-                    base: Box::new(base),
-                    kind: AccentKind::Glyph('\u{030A}'),
-                    stretchy: false,
-                    span,
-                })
-            }
-            "overbrace" => {
-                let base = self.parse_arg(depth + 1)?;
-                Ok(Node::Accent {
-                    paint: VisualPaint::default(),
-                    base: Box::new(base),
-                    kind: AccentKind::Glyph('\u{23DE}'),
-                    stretchy: true,
-                    span,
-                })
-            }
+            "overline" => self.parse_accent(depth, span, AccentKind::Overbar, true),
+            "underline" => self.parse_accent(depth, span, AccentKind::Underbar, true),
+            "uwave" => self.parse_accent(depth, span, AccentKind::WavyUnderbar, true),
+            "mathring" => self.parse_accent(depth, span, AccentKind::Glyph('\u{030A}'), false),
+            "overbrace" => self.parse_accent(depth, span, AccentKind::Glyph('\u{23DE}'), true),
             "underbrace" => {
-                let base = self.parse_arg(depth + 1)?;
-                Ok(Node::Accent {
-                    paint: VisualPaint::default(),
-                    base: Box::new(base),
-                    kind: AccentKind::UnderGlyph('\u{23DF}'),
-                    stretchy: true,
-                    span,
-                })
+                self.parse_accent(depth, span, AccentKind::UnderGlyph('\u{23DF}'), true)
             }
             "AA" => Ok(Node::Text {
                 text: "\u{00C5}".to_string(),
